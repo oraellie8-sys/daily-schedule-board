@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f0e7">
+  <meta name="description" content="日课 · 每日计划达成看板：今日待办、本月目标、励志名言与每日复盘。">
+  <title>日课 · 每日计划看板</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M13.5 6.5 17.5 10.5M4.5 19.5l4.6-.8L19.7 8.1a1.8 1.8 0 0 0 0-2.5l-1.3-1.3a1.8 1.8 0 0 0-2.5 0L5.3 14.9l-.8 4.6Z"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 3.8h5M7 7l.8 13.2h8.4L17 7M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M18.2 9A7 7 0 0 0 5.8 6.8L4 9M5.8 15A7 7 0 0 0 18.2 17.2L20 15"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3c.5 5.3 3.2 8 8.5 8.5-5.3.5-8 3.2-8.5 8.5-.5-5.3-3.2-8-8.5-8.5C8.8 11 11.5 8.3 12 3Z"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.2 6.5h.1M4.2 12h.1M4.2 17.5h.1"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.3 4.3l1.4 1.4M18.3 18.3l1.4 1.4M2.5 12h2M19.5 12h2M4.3 19.7l1.4-1.4M18.3 5.7l1.4-1.4"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="日课首页">
+        <span class="brand-mark" aria-hidden="true">日</span>
+        <span class="brand-copy">
+          <span class="brand-name">日课</span>
+          <span class="brand-en">DAILY PRACTICE</span>
+        </span>
+      </a>
+
+      <p class="topbar-note"><span class="topbar-note-dot" aria-hidden="true"></span>今日计划 · 本机自动保存</p>
+    </header>
+
+    <main class="main">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="heroEyebrow">SUNDAY · 29 NOV 2026</span>
+          </p>
+          <h1 id="heroTitle">今日事，<span>今日毕。</span></h1>
+          <p class="hero-sub">把想做的事放进今天，把今天过成作品。</p>
+        </div>
+
+        <div class="hero-date" aria-label="今天的日期">
+          <span class="hero-date-label" id="heroDateLabel">2026 / NOVEMBER</span>
+          <div class="hero-date-main">
+            <span class="hero-day" id="heroDay">29</span>
+            <span class="hero-weekday" id="heroWeekday">星期日</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="card todo-card" id="todoCard" aria-labelledby="todoTitle">
+          <header class="card-head">
+            <div>
+              <p class="section-kicker"><span>01</span> TODAY</p>
+              <h2 id="todoTitle">今日待办</h2>
+            </div>
+            <div class="progress-ring" id="progressRing" style="--progress: 0" aria-label="今日完成进度">
+              <span id="progressValue">0%</span>
+            </div>
+          </header>
+
+          <p class="card-sub">
+            <span id="todayLabel">11月29日 · 星期日</span>
+            <span class="dot-separator" aria-hidden="true"></span>
+            <span id="todoSummary">今天有 3 件事要做</span>
+          </p>
+
+          <div class="goal-reminder" id="goalReminder" hidden></div>
+
+          <div class="task-list" id="taskList" aria-live="polite"></div>
+
+          <footer class="todo-footer">
+            <p id="todoFooterText">已完成 <strong>0</strong> / 3</p>
+            <div class="todo-footer-actions">
+              <button class="text-button" id="allTasksBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>
+                全部执行任务
+                <span class="count-badge" id="allTaskCount">3</span>
+              </button>
+              <button class="text-button" id="inlineTaskBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+                添加任务
+              </button>
+            </div>
+          </footer>
+        </section>
+
+        <section class="card goals-card" id="goalsCard" aria-labelledby="goalsTitle">
+          <header class="card-head">
+            <div>
+              <p class="section-kicker"><span>02</span> THIS MONTH</p>
+              <h2 id="goalsTitle">本月目标</h2>
+            </div>
+            <span class="month-badge" id="monthBadge">2026.11</span>
+          </header>
+
+          <p class="card-sub">这个月，想把哪几件事真正做成？</p>
+
+          <ol class="goal-list" id="goalList"></ol>
+
+          <footer class="goals-footer">
+            <span id="goalCount">3 个目标</span>
+            <div class="goals-footer-actions">
+              <button class="text-button" id="goalHistoryBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>
+                检查每月目标完成情况
+              </button>
+              <button class="text-button" id="inlineGoalBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+                添加本月目标
+              </button>
+            </div>
+          </footer>
+        </section>
+
+        <aside class="quote-card" aria-labelledby="quoteHeading">
+          <div class="quote-orbit" aria-hidden="true"></div>
+          <header class="quote-head">
+            <div>
+              <p class="section-kicker light"><span>03</span> WORDS TO KEEP</p>
+              <h2 class="quote-title" id="quoteHeading">励志名言</h2>
+            </div>
+            <span class="quote-index" id="quoteIndex">01 / 06</span>
+          </header>
+
+          <div class="quote-content" id="quoteContent">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <blockquote id="quoteText">精通英语之后，人生会产生 180 度的大转变。</blockquote>
+            <p class="quote-note" id="quoteNote">学习，要先从模仿开始。</p>
+          </div>
+
+          <footer class="quote-footer">
+            <span class="quote-tag" id="quoteTag">关于学习</span>
+            <button class="quote-next" id="nextQuoteBtn" type="button">
+              <span>换一句</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+            </button>
+          </footer>
+        </aside>
+      </div>
+
+      <section class="review-card" aria-labelledby="reviewTitle">
+        <div class="review-intro">
+          <p class="section-kicker"><span>04</span> DAILY REVIEW</p>
+          <h2 id="reviewTitle">每日复盘</h2>
+          <p class="review-copy">用两分钟，为今天画一个句号。</p>
+          <button class="text-button review-history-trigger" id="reviewHistoryBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>
+            历史复盘
+            <span class="count-badge" id="reviewHistoryCount" hidden>0</span>
+          </button>
+        </div>
+        <div class="review-editor">
+          <label class="sr-only" for="reviewInput">今日复盘内容</label>
+          <textarea id="reviewInput" maxlength="500" rows="3" placeholder="今天做得好的事是……&#10;明天可以改进的是……"></textarea>
+          <div class="review-meta">
+            <span class="save-state" id="reviewStatus"><span class="save-dot" aria-hidden="true"></span>自动保存在本机</span>
+            <span id="reviewCount">0 / 500</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>日课 · 把日子过成作品</span>
+      <span id="footerDate">2026.11.26</span>
+    </footer>
+  </div>
+
+  <!-- 全部任务 -->
+  <div class="modal-backdrop" id="tasksModal" hidden>
+    <div class="modal modal-tasks" role="dialog" aria-modal="true" aria-labelledby="tasksModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span>ALL</span> TASKS</p>
+          <h2 id="tasksModalTitle">全部执行任务</h2>
+          <p class="modal-sub">共 <strong id="libraryTaskCount">0</strong> 个任务，包含今天不需要执行的安排。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <div class="task-library" id="taskLibrary"></div>
+
+      <div class="modal-actions task-library-actions">
+        <p class="library-hint">编辑或删除后会自动保存在本机。</p>
+        <button class="btn btn-quiet" type="button" data-close-modal>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史复盘 -->
+  <div class="modal-backdrop" id="reviewsModal" hidden>
+    <div class="modal modal-reviews" role="dialog" aria-modal="true" aria-labelledby="reviewsModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span>DAILY</span> ARCHIVE</p>
+          <h2 id="reviewsModalTitle">历史复盘</h2>
+          <p class="modal-sub" id="reviewsModalSub">按日期倒序查看以前写下的复盘。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <div class="review-history-list" id="reviewHistoryList"></div>
+
+      <div class="modal-actions task-library-actions">
+        <p class="library-hint">所有复盘仅保存在当前浏览器中。</p>
+        <button class="btn btn-quiet" type="button" data-close-modal>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建执行任务 -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span id="taskModalKicker">NEW</span> TASK</p>
+          <h2 id="taskModalTitle">新建任务</h2>
+          <p class="modal-sub" id="taskModalSub">可以是每天坚持的事，也可以只是今天要做的一件小事。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <fieldset class="field task-type-field">
+          <legend class="field-label">任务类型</legend>
+          <div class="segmented" role="group" aria-label="任务类型">
+            <label>
+              <input type="radio" name="taskType" value="recurring" checked>
+              <span>持续任务</span>
+            </label>
+            <label>
+              <input type="radio" name="taskType" value="temporary">
+              <span>临时任务</span>
+            </label>
+          </div>
+          <p class="field-hint" id="taskTypeHint">按每天或每周频率重复执行，并出现在对应日期的待办中。</p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="taskName">任务名称 <em>必填</em></label>
+          <div class="task-name-autocomplete">
+            <input
+              class="text-input"
+              id="taskName"
+              name="taskName"
+              type="text"
+              maxlength="60"
+              placeholder="例如：晨间英语精听 30 分钟"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="taskNameSuggestions"
+            >
+            <div class="autocomplete-menu" id="taskNameSuggestions" role="listbox" aria-label="匹配的历史临时任务" hidden></div>
+          </div>
+          <p class="field-error" id="taskNameError" hidden></p>
+        </div>
+
+        <fieldset class="field frequency-field" id="frequencyField">
+          <legend class="field-label">执行频率</legend>
+          <div class="segmented" role="group" aria-label="执行频率">
+            <label>
+              <input type="radio" name="frequency" value="daily" checked>
+              <span>每天</span>
+            </label>
+            <label>
+              <input type="radio" name="frequency" value="weekly">
+              <span>每周</span>
+            </label>
+          </div>
+
+          <div class="weekday-picker" id="weekdayPicker" hidden>
+            <p class="field-hint">选择需要执行的星期，可多选</p>
+            <div class="weekday-grid" id="weekdayGrid" role="group" aria-label="选择执行的星期">
+              <button type="button" class="weekday-btn" data-weekday="1" aria-pressed="false">一</button>
+              <button type="button" class="weekday-btn" data-weekday="2" aria-pressed="false">二</button>
+              <button type="button" class="weekday-btn" data-weekday="3" aria-pressed="false">三</button>
+              <button type="button" class="weekday-btn" data-weekday="4" aria-pressed="false">四</button>
+              <button type="button" class="weekday-btn" data-weekday="5" aria-pressed="false">五</button>
+              <button type="button" class="weekday-btn" data-weekday="6" aria-pressed="false">六</button>
+              <button type="button" class="weekday-btn" data-weekday="0" aria-pressed="false">日</button>
+            </div>
+            <p class="field-error" id="weekdayError" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="field date-field">
+          <legend class="field-label"><span id="dateFieldLegend">时间段</span> <em>必填</em></legend>
+          <div class="date-range" id="dateRange">
+            <label>
+              <span id="startDateLabel">开始日期</span>
+              <input class="text-input" id="startDate" name="startDate" type="date">
+            </label>
+            <span class="date-dash" id="dateDash" aria-hidden="true">—</span>
+            <label id="endDateWrap">
+              <span>结束日期</span>
+              <input class="text-input" id="endDate" name="endDate" type="date">
+            </label>
+          </div>
+          <p class="field-hint" id="dateHint">只有今天的日期落在这个时间段内，任务才会进入今日待办。</p>
+          <p class="field-error" id="dateError" hidden></p>
+        </fieldset>
+
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" data-close-modal>取消</button>
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+            <span id="taskSubmitLabel">确认创建</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 每月目标归档 -->
+  <div class="modal-backdrop" id="goalArchiveModal" hidden>
+    <div class="modal modal-goal-archive" role="dialog" aria-modal="true" aria-labelledby="goalArchiveTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span>MONTHLY</span> GOALS</p>
+          <h2 id="goalArchiveTitle">每月目标完成情况</h2>
+          <p class="modal-sub">按月份归档，查看每一个目标的达成情况。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <div class="goal-archive" id="goalArchiveList"></div>
+
+      <div class="modal-actions task-library-actions">
+        <p class="library-hint">目标按所属月份自动归档，达成状态保存在当前浏览器。</p>
+        <button class="btn btn-quiet" type="button" data-close-modal>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设定目标 -->
+  <div class="modal-backdrop" id="goalModal" hidden>
+    <div class="modal modal-goal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span>SET</span> A GOAL</p>
+          <h2 id="goalModalTitle">设定本月目标</h2>
+          <p class="modal-sub" id="goalMonthText">2026 年 11 月 · 只写真正重要的事。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <form id="goalForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="goalInput">目标内容 <em>必填</em></label>
+          <textarea class="text-input goal-textarea" id="goalInput" name="goalInput" maxlength="120" rows="4" placeholder="例如：完成 20 次英语影子跟读，能复述一段 3 分钟的访谈"></textarea>
+          <div class="input-foot">
+            <span>建议：具体、可衡量、这个月能完成。</span>
+            <span id="goalCharCount">0 / 120</span>
+          </div>
+          <p class="field-error" id="goalInputError" hidden></p>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" data-close-modal>取消</button>
+          <button class="btn btn-primary" type="submit" id="goalSubmitBtn">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+            <span id="goalSubmitLabel">保存目标</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span id="toastMessage"></span>
+    <button type="button" id="toastAction" hidden>撤销</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
