@@ -61,6 +61,9 @@
     inlineGoalBtn: $("#inlineGoalBtn"),
     goalHistoryBtn: $("#goalHistoryBtn"),
     goalArchiveModal: $("#goalArchiveModal"),
+    goalArchiveSub: $("#goalArchiveSub"),
+    goalArchiveToolbar: $("#goalArchiveToolbar"),
+    goalMonthFilter: $("#goalMonthFilter"),
     goalArchiveList: $("#goalArchiveList"),
     heroEyebrow: $("#heroEyebrow"),
     heroDateLabel: $("#heroDateLabel"),
@@ -83,7 +86,16 @@
     quoteText: $("#quoteText"),
     quoteNote: $("#quoteNote"),
     quoteTag: $("#quoteTag"),
+    addQuoteBtn: $("#addQuoteBtn"),
     nextQuoteBtn: $("#nextQuoteBtn"),
+    quoteModal: $("#quoteModal"),
+    quoteForm: $("#quoteForm"),
+    quoteInput: $("#quoteInput"),
+    quoteInputError: $("#quoteInputError"),
+    quoteCharCount: $("#quoteCharCount"),
+    myQuotesSection: $("#myQuotesSection"),
+    myQuotesCount: $("#myQuotesCount"),
+    myQuoteList: $("#myQuoteList"),
     reviewInput: $("#reviewInput"),
     reviewStatus: $("#reviewStatus"),
     reviewCount: $("#reviewCount"),
@@ -140,6 +152,8 @@
   let editingGoalId = null;
   let suggestionItems = [];
   let suggestionIndex = -1;
+  let goalArchiveFilter = "all";
+  const expandedGoalMonths = new Set();
   let reviewTimer = null;
   let toastTimer = null;
   let toastAction = null;
@@ -343,6 +357,7 @@
         [today]: [englishTask.id]
       },
       reviews: {},
+      customQuotes: [],
       quoteIndex: 0
     };
   }
@@ -390,6 +405,17 @@
     };
   }
 
+  function normalizeCustomQuote(quote) {
+    if (!quote || typeof quote !== "object") return null;
+    const text = String(quote.text || "").trim().slice(0, 120);
+    if (!text) return null;
+    return {
+      id: typeof quote.id === "string" && quote.id ? quote.id : uid("quote"),
+      text,
+      createdAt: isValidISODate(quote.createdAt) ? quote.createdAt : getTodayISO()
+    };
+  }
+
   function loadState() {
     let raw = null;
     try {
@@ -426,8 +452,12 @@
         });
       }
 
+      const customQuotes = Array.isArray(parsed.customQuotes)
+        ? parsed.customQuotes.map(normalizeCustomQuote).filter(Boolean)
+        : [];
+      const quoteCount = QUOTES.length + customQuotes.length;
       const quoteIndex = Number.isInteger(parsed.quoteIndex)
-        ? Math.abs(parsed.quoteIndex) % QUOTES.length
+        ? Math.abs(parsed.quoteIndex) % quoteCount
         : 0;
 
       return {
@@ -437,6 +467,7 @@
           goals: parsed.goals.map(normalizeGoal).filter(Boolean),
           checkins,
           reviews,
+          customQuotes,
           quoteIndex
         },
         seeded: false
@@ -455,6 +486,18 @@
 
   function getMonthGoals() {
     return state.goals.filter((goal) => goal.month === getCurrentMonth());
+  }
+
+  function getAllQuotes() {
+    return [
+      ...QUOTES,
+      ...state.customQuotes.map((quote) => ({
+        id: quote.id,
+        text: quote.text,
+        tag: "我的名言",
+        custom: true
+      }))
+    ];
   }
 
   function isTaskActiveOn(task, iso) {
@@ -686,19 +729,120 @@
   }
 
   function renderQuote(animate = false) {
-    const index = Math.abs(state.quoteIndex || 0) % QUOTES.length;
-    const quote = QUOTES[index];
+    const quotes = getAllQuotes();
+    const index = quotes.length ? Math.abs(state.quoteIndex || 0) % quotes.length : 0;
+    const quote = quotes[index] || QUOTES[0];
 
     els.quoteText.textContent = quote.text;
-    els.quoteNote.textContent = quote.note;
+    els.quoteNote.textContent = quote.note || "";
+    els.quoteNote.hidden = !quote.note;
     els.quoteTag.textContent = quote.tag;
-    els.quoteIndex.textContent = `${pad(index + 1)} / ${pad(QUOTES.length)}`;
+    els.quoteTag.classList.toggle("is-custom", Boolean(quote.custom));
+    els.quoteIndex.textContent = `${pad(index + 1)} / ${pad(quotes.length)}`;
 
     if (animate) {
       els.quoteContent.classList.remove("is-switching");
       void els.quoteContent.offsetWidth;
       els.quoteContent.classList.add("is-switching");
     }
+  }
+
+  function renderMyQuotes() {
+    const quotes = state.customQuotes;
+    els.myQuotesSection.hidden = quotes.length === 0;
+    els.myQuotesCount.textContent = `${quotes.length} 条`;
+
+    if (!quotes.length) {
+      els.myQuoteList.innerHTML = "";
+      return;
+    }
+
+    els.myQuoteList.innerHTML = quotes.map((quote) => `
+      <article class="my-quote-item" data-quote-id="${escapeHTML(quote.id)}">
+        <div class="my-quote-copy">
+          <p>${escapeHTML(quote.text)}</p>
+        </div>
+        <button
+          class="my-quote-delete"
+          type="button"
+          aria-label="删除名言：${escapeHTML(quote.text)}"
+          title="删除这句名言"
+          data-action="delete-custom-quote"
+          data-quote-id="${escapeHTML(quote.id)}"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>
+        </button>
+      </article>
+    `).join("");
+  }
+
+  function openQuoteModal() {
+    els.quoteForm.reset();
+    els.quoteInputError.hidden = true;
+    els.quoteInputError.textContent = "";
+    els.quoteInput.removeAttribute("aria-invalid");
+    els.quoteCharCount.textContent = "0 / 120";
+    renderMyQuotes();
+    openModal(els.quoteModal, els.addQuoteBtn);
+    window.setTimeout(() => {
+      if (activeModal === els.quoteModal) els.quoteInput.focus();
+    }, 80);
+  }
+
+  function handleAddQuote(event) {
+    event.preventDefault();
+    const text = els.quoteInput.value.trim();
+
+    els.quoteInputError.hidden = true;
+    els.quoteInputError.textContent = "";
+    els.quoteInput.removeAttribute("aria-invalid");
+
+    if (!text) {
+      els.quoteInputError.textContent = "先写下一句想提醒自己的话。";
+      els.quoteInputError.hidden = false;
+      els.quoteInput.setAttribute("aria-invalid", "true");
+      els.quoteInput.focus();
+      return;
+    }
+
+    state.customQuotes.push({
+      id: uid("quote"),
+      text: text.slice(0, 120),
+      createdAt: todayISO
+    });
+    state.quoteIndex = QUOTES.length + state.customQuotes.length - 1;
+    persist();
+    closeModal();
+    renderQuote(true);
+    showToast("名言已添加。");
+  }
+
+  function deleteCustomQuote(quoteId) {
+    const index = state.customQuotes.findIndex((quote) => quote.id === quoteId);
+    if (index === -1) return;
+
+    const currentCount = QUOTES.length + state.customQuotes.length;
+    const currentIndex = Math.abs(state.quoteIndex || 0) % currentCount;
+    const removedGlobalIndex = QUOTES.length + index;
+    const [removed] = state.customQuotes.splice(index, 1);
+
+    if (currentIndex === removedGlobalIndex) {
+      state.quoteIndex = 0;
+    } else if (currentIndex > removedGlobalIndex) {
+      state.quoteIndex = currentIndex - 1;
+    }
+
+    persist();
+    renderQuote();
+    renderMyQuotes();
+    showToast("已删除这句名言。", "撤销", () => {
+      state.customQuotes.splice(Math.min(index, state.customQuotes.length), 0, removed);
+      state.quoteIndex = QUOTES.length + index;
+      persist();
+      renderQuote(true);
+      renderMyQuotes();
+      showToast("名言已恢复。");
+    });
   }
 
   function getPastReviews() {
@@ -1415,9 +1559,36 @@
       });
   }
 
+  function formatGoalArchiveMonth(month) {
+    const [year, monthNumber] = month.split("-");
+    return `${year} 年 ${Number(monthNumber)} 月`;
+  }
+
+  function syncGoalArchiveFilter(groups) {
+    const showFilter = groups.length > 1;
+    els.goalArchiveToolbar.hidden = !showFilter;
+
+    if (!showFilter) {
+      goalArchiveFilter = "all";
+      return;
+    }
+
+    if (goalArchiveFilter !== "all" && !groups.some((group) => group.month === goalArchiveFilter)) {
+      goalArchiveFilter = "all";
+    }
+
+    els.goalMonthFilter.innerHTML = `
+      <option value="all">全部月份</option>
+      ${groups.map((group) => `<option value="${escapeHTML(group.month)}">${escapeHTML(formatGoalArchiveMonth(group.month))}</option>`).join("")}
+    `;
+    els.goalMonthFilter.value = goalArchiveFilter;
+  }
+
   function renderGoalArchive() {
-    const groups = getGoalArchiveGroups();
-    if (!groups.length) {
+    const allGroups = getGoalArchiveGroups();
+    if (!allGroups.length) {
+      els.goalArchiveToolbar.hidden = true;
+      els.goalArchiveSub.textContent = "按月份归档，查看每一个目标的达成情况。";
       els.goalArchiveList.innerHTML = `
         <div class="goal-archive-empty">
           <span class="empty-icon" aria-hidden="true">
@@ -1430,47 +1601,102 @@
       return;
     }
 
+    syncGoalArchiveFilter(allGroups);
+    const groups = goalArchiveFilter === "all"
+      ? allGroups
+      : allGroups.filter((group) => group.month === goalArchiveFilter);
+
+    if (goalArchiveFilter !== "all") expandedGoalMonths.add(goalArchiveFilter);
+
+    els.goalArchiveSub.textContent = goalArchiveFilter === "all"
+      ? `共 ${allGroups.length} 个月的目标 · 点击月份展开或收起`
+      : `${formatGoalArchiveMonth(goalArchiveFilter)} · 点击月份可收起`;
+
     els.goalArchiveList.innerHTML = groups.map(({ month, goals, achievedCount }) => {
       const [year, monthNumber] = month.split("-");
       const isCurrent = month === getCurrentMonth();
+      const expanded = expandedGoalMonths.has(month);
+      const panelId = `goal-month-panel-${month}`;
       return `
-        <section class="goal-month-group${isCurrent ? " is-current" : ""}">
-          <header class="goal-month-head">
-            <div class="goal-month-title">
+        <section class="goal-month-group${isCurrent ? " is-current" : ""}${expanded ? " is-expanded" : ""}" data-month="${escapeHTML(month)}">
+          <button
+            class="goal-month-head"
+            type="button"
+            data-action="toggle-goal-month"
+            data-month="${escapeHTML(month)}"
+            aria-expanded="${expanded}"
+            aria-controls="${escapeHTML(panelId)}"
+          >
+            <span class="goal-month-title">
               <span class="goal-month-year">${escapeHTML(year)}</span>
-              <h3>${Number(monthNumber)}月</h3>
+              <span class="goal-month-name">${Number(monthNumber)}月</span>
               ${isCurrent ? '<span class="goal-current-badge">本月</span>' : ""}
+            </span>
+            <span class="goal-month-head-side">
+              <span class="goal-month-summary">已达成 ${achievedCount} / ${goals.length}</span>
+              <svg class="icon goal-month-chevron" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </span>
+          </button>
+          <div
+            class="goal-month-collapse${expanded ? " is-expanded" : ""}"
+            id="${escapeHTML(panelId)}"
+            ${expanded ? "" : "inert"}
+          >
+            <div class="goal-month-collapse-inner">
+              <div class="goal-month-list">
+                ${goals.map((goal) => {
+                  const achieved = Boolean(goal.achievedAt);
+                  return `
+                    <article class="goal-archive-item${achieved ? " is-achieved" : ""}" data-goal-id="${escapeHTML(goal.id)}">
+                      <div class="goal-archive-body">
+                        <p class="goal-archive-text">${escapeHTML(goal.text)}</p>
+                        <p class="goal-archive-meta">${escapeHTML(formatJoiningDate(goal.createdAt))} · ${escapeHTML(formatMonthEnd(goal.month))}截止</p>
+                      </div>
+                      <div class="goal-archive-footer">
+                        <span class="goal-achievement ${achieved ? "is-done" : "is-pending"}">${achieved ? "已达成" : "未达成"}</span>
+                        ${achieved
+                          ? `<button class="goal-undo-button" type="button" data-action="unachieve-goal" data-goal-id="${escapeHTML(goal.id)}">取消达成</button>`
+                          : `<button class="goal-confirm-button" type="button" data-action="achieve-goal" data-goal-id="${escapeHTML(goal.id)}">
+                              <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+                              确认达成
+                            </button>`}
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
             </div>
-            <span class="goal-month-summary">已达成 ${achievedCount} / ${goals.length}</span>
-          </header>
-          <div class="goal-month-list">
-            ${goals.map((goal) => {
-              const achieved = Boolean(goal.achievedAt);
-              return `
-                <article class="goal-archive-item${achieved ? " is-achieved" : ""}" data-goal-id="${escapeHTML(goal.id)}">
-                  <div class="goal-archive-body">
-                    <p class="goal-archive-text">${escapeHTML(goal.text)}</p>
-                    <p class="goal-archive-meta">${escapeHTML(formatJoiningDate(goal.createdAt))} · ${escapeHTML(formatMonthEnd(goal.month))}截止</p>
-                  </div>
-                  <div class="goal-archive-footer">
-                    <span class="goal-achievement ${achieved ? "is-done" : "is-pending"}">${achieved ? "已达成" : "未达成"}</span>
-                    ${achieved
-                      ? `<button class="goal-undo-button" type="button" data-action="unachieve-goal" data-goal-id="${escapeHTML(goal.id)}">取消达成</button>`
-                      : `<button class="goal-confirm-button" type="button" data-action="achieve-goal" data-goal-id="${escapeHTML(goal.id)}">
-                          <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
-                          确认达成
-                        </button>`}
-                  </div>
-                </article>
-              `;
-            }).join("")}
           </div>
         </section>
       `;
     }).join("");
   }
 
+  function toggleGoalMonth(month, button) {
+    const group = button.closest(".goal-month-group");
+    const collapse = group?.querySelector(".goal-month-collapse");
+    if (!group || !collapse) return;
+
+    const willExpand = !expandedGoalMonths.has(month);
+    if (willExpand) {
+      expandedGoalMonths.add(month);
+    } else {
+      expandedGoalMonths.delete(month);
+    }
+
+    group.classList.toggle("is-expanded", willExpand);
+    collapse.classList.toggle("is-expanded", willExpand);
+    button.setAttribute("aria-expanded", String(willExpand));
+    if (willExpand) {
+      collapse.removeAttribute("inert");
+    } else {
+      collapse.setAttribute("inert", "");
+    }
+  }
+
   function openGoalArchive() {
+    goalArchiveFilter = "all";
+    expandedGoalMonths.clear();
     renderGoalArchive();
     openModal(els.goalArchiveModal, els.goalHistoryBtn);
   }
@@ -1575,7 +1801,7 @@
       button.addEventListener("click", closeModal);
     });
 
-    [els.taskModal, els.goalModal, els.tasksModal, els.reviewsModal, els.goalArchiveModal].forEach((backdrop) => {
+    [els.taskModal, els.goalModal, els.tasksModal, els.reviewsModal, els.goalArchiveModal, els.quoteModal].forEach((backdrop) => {
       backdrop.addEventListener("mousedown", (event) => {
         if (event.target === backdrop) closeModal();
       });
@@ -1714,12 +1940,23 @@
     els.goalArchiveList.addEventListener("click", (event) => {
       const actionButton = event.target.closest("[data-action]");
       if (!actionButton) return;
+      if (actionButton.dataset.action === "toggle-goal-month") {
+        toggleGoalMonth(actionButton.dataset.month, actionButton);
+        return;
+      }
       const goalId = actionButton.dataset.goalId;
       if (actionButton.dataset.action === "achieve-goal") {
         setGoalAchieved(goalId, true);
       } else if (actionButton.dataset.action === "unachieve-goal") {
         setGoalAchieved(goalId, false);
       }
+    });
+
+    els.goalMonthFilter.addEventListener("change", () => {
+      goalArchiveFilter = els.goalMonthFilter.value;
+      expandedGoalMonths.clear();
+      if (goalArchiveFilter !== "all") expandedGoalMonths.add(goalArchiveFilter);
+      renderGoalArchive();
     });
 
     els.goalList.addEventListener("click", (event) => {
@@ -1734,9 +1971,25 @@
     });
 
     els.nextQuoteBtn.addEventListener("click", () => {
-      state.quoteIndex = ((state.quoteIndex || 0) + 1) % QUOTES.length;
+      const quotes = getAllQuotes();
+      state.quoteIndex = ((state.quoteIndex || 0) + 1) % quotes.length;
       persist();
       renderQuote(true);
+    });
+
+    els.addQuoteBtn.addEventListener("click", openQuoteModal);
+    els.quoteForm.addEventListener("submit", handleAddQuote);
+
+    els.quoteInput.addEventListener("input", () => {
+      els.quoteCharCount.textContent = `${els.quoteInput.value.length} / 120`;
+      els.quoteInputError.hidden = true;
+      els.quoteInput.removeAttribute("aria-invalid");
+    });
+
+    els.myQuoteList.addEventListener("click", (event) => {
+      const button = event.target.closest('[data-action="delete-custom-quote"]');
+      if (!button) return;
+      deleteCustomQuote(button.dataset.quoteId);
     });
 
     els.reviewInput.addEventListener("input", handleReviewInput);

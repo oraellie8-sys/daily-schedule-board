@@ -141,10 +141,16 @@
 
           <footer class="quote-footer">
             <span class="quote-tag" id="quoteTag">关于学习</span>
-            <button class="quote-next" id="nextQuoteBtn" type="button">
-              <span>换一句</span>
-              <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
-            </button>
+            <div class="quote-footer-actions">
+              <button class="quote-next quote-add" id="addQuoteBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+                <span>添加名言</span>
+              </button>
+              <button class="quote-next" id="nextQuoteBtn" type="button">
+                <span>换一句</span>
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+              </button>
+            </div>
           </footer>
         </aside>
       </div>
@@ -337,11 +343,21 @@
         <div>
           <p class="section-kicker"><span>MONTHLY</span> GOALS</p>
           <h2 id="goalArchiveTitle">每月目标完成情况</h2>
-          <p class="modal-sub">按月份归档，查看每一个目标的达成情况。</p>
+          <p class="modal-sub" id="goalArchiveSub">按月份归档，查看每一个目标的达成情况。</p>
         </div>
         <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
           <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
         </button>
+      </div>
+
+      <div class="goal-archive-toolbar" id="goalArchiveToolbar" hidden>
+        <label for="goalMonthFilter">查看月份</label>
+        <div class="archive-select-wrap">
+          <select class="archive-month-select" id="goalMonthFilter">
+            <option value="all">全部月份</option>
+          </select>
+          <svg class="icon archive-select-chevron" aria-hidden="true"><use href="#icon-arrow"/></svg>
+        </div>
       </div>
 
       <div class="goal-archive" id="goalArchiveList"></div>
@@ -350,6 +366,50 @@
         <p class="library-hint">目标按所属月份自动归档，达成状态保存在当前浏览器。</p>
         <button class="btn btn-quiet" type="button" data-close-modal>关闭</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 添加我的名言 -->
+  <div class="modal-backdrop" id="quoteModal" hidden>
+    <div class="modal modal-quote" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker"><span>MY</span> WORDS</p>
+          <h2 id="quoteModalTitle">添加我的名言</h2>
+          <p class="modal-sub">写下一句真正能提醒自己的话，让它出现在每天的名言卡片里。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+
+      <form id="quoteForm" novalidate>
+        <div class="field">
+          <label class="field-label" for="quoteInput">名言内容 <em>必填</em></label>
+          <textarea class="text-input quote-textarea" id="quoteInput" name="quoteInput" maxlength="120" rows="3" placeholder="例如：先完成，再完美。"></textarea>
+          <div class="input-foot">
+            <span>最多 120 个字。</span>
+            <span id="quoteCharCount">0 / 120</span>
+          </div>
+          <p class="field-error" id="quoteInputError" hidden></p>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" data-close-modal>取消</button>
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>
+            保存名言
+          </button>
+        </div>
+      </form>
+
+      <section class="my-quotes-section" id="myQuotesSection" hidden>
+        <div class="my-quotes-head">
+          <span>我添加的名言</span>
+          <span id="myQuotesCount">0 条</span>
+        </div>
+        <div class="my-quotes-list" id="myQuoteList"></div>
+      </section>
     </div>
   </div>
 
