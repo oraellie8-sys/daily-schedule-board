@@ -1131,6 +1131,57 @@ svg {
   width: min(100%, 700px);
 }
 
+.goal-archive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 0 2px;
+}
+
+.goal-archive-toolbar label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.archive-select-wrap {
+  position: relative;
+  min-width: 152px;
+}
+
+.archive-month-select {
+  width: 100%;
+  min-height: 36px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.archive-month-select:focus {
+  outline: none;
+  border-color: rgba(43, 90, 70, 0.55);
+  box-shadow: 0 0 0 3px rgba(43, 90, 70, 0.08);
+}
+
+.archive-select-chevron {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%) rotate(90deg);
+}
+
 .goal-archive {
   display: flex;
   flex-direction: column;
@@ -1154,9 +1205,29 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  width: 100%;
   padding: 13px 17px;
+  border: 0;
   border-bottom: 1px solid var(--line);
   background: rgba(242, 238, 229, 0.55);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.goal-month-head:hover {
+  background: rgba(238, 233, 222, 0.9);
+}
+
+.goal-month-head:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -3px;
+}
+
+.goal-month-group:not(.is-expanded) .goal-month-head {
+  border-bottom-color: transparent;
 }
 
 .goal-month-title {
@@ -1173,8 +1244,7 @@ svg {
   letter-spacing: 0.08em;
 }
 
-.goal-month-title h3 {
-  margin: 0;
+.goal-month-name {
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 20px;
@@ -1196,12 +1266,46 @@ svg {
   letter-spacing: 0.03em;
 }
 
+.goal-month-head-side {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
 .goal-month-summary {
   flex: 0 0 auto;
   color: var(--muted);
   font-size: 9.5px;
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.goal-month-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform 0.25s var(--ease-out);
+}
+
+.goal-month-group.is-expanded .goal-month-chevron {
+  transform: rotate(-90deg);
+}
+
+.goal-month-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--ease-out);
+}
+
+.goal-month-collapse.is-expanded {
+  grid-template-rows: 1fr;
+}
+
+.goal-month-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .goal-month-list {
@@ -1456,9 +1560,19 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   padding-top: 16px;
   border-top: 1px solid rgba(245, 240, 228, 0.12);
+}
+
+.quote-footer-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 16px;
 }
 
 .quote-tag {
@@ -1473,15 +1587,23 @@ svg {
   letter-spacing: 0.08em;
 }
 
+.quote-tag.is-custom {
+  border-color: rgba(224, 195, 137, 0.36);
+  color: #e2c382;
+}
+
 .quote-next {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
   padding: 6px 0;
   border: 0;
   background: transparent;
   color: rgba(245, 240, 228, 0.72);
   font-size: 10.5px;
+  line-height: 1;
+  white-space: nowrap;
   transition: color 0.18s ease;
 }
 
@@ -1497,6 +1619,18 @@ svg {
 
 .quote-next:hover .icon {
   transform: rotate(90deg);
+}
+
+.quote-add {
+  padding: 4px 10px;
+  border: 1px solid rgba(226, 195, 130, 0.3);
+  border-radius: 999px;
+  color: #e2c382;
+}
+
+.quote-add:hover {
+  border-color: rgba(226, 195, 130, 0.55);
+  color: #f2d69b;
 }
 
 .quote-content.is-switching {
@@ -2358,6 +2492,103 @@ input[type="date"].text-input {
   line-height: 1.7;
 }
 
+.modal-quote {
+  width: min(100%, 600px);
+}
+
+.quote-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.75;
+}
+
+.my-quotes-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.my-quotes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.my-quotes-head span:last-child {
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.my-quotes-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 5px;
+}
+
+.my-quote-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(45, 54, 42, 0.13);
+}
+
+.my-quote-item:last-child {
+  border-bottom: 0;
+}
+
+.my-quote-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.my-quote-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.my-quote-delete {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.55;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.my-quote-delete .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.my-quote-item:hover .my-quote-delete,
+.my-quote-delete:focus-visible {
+  opacity: 1;
+}
+
+.my-quote-delete:hover {
+  background: #f3ede2;
+  color: var(--danger);
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -2858,8 +3089,20 @@ input[type="date"].text-input {
     padding: 12px 14px;
   }
 
-  .goal-month-title h3 {
+  .goal-month-name {
     font-size: 18px;
+  }
+
+  .goal-month-head-side {
+    gap: 7px;
+  }
+
+  .goal-month-head {
+    padding: 12px 14px;
+  }
+
+  .archive-select-wrap {
+    min-width: 142px;
   }
 
   .goal-month-list {

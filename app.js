@@ -285,6 +285,12 @@
     const periodEnd = toISODate(endOfNextMonth);
     const today = toISODate(now);
     const month = today.slice(0, 7);
+    const previousMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previousMonth = toISODate(previousMonthDate).slice(0, 7);
+    const previousMonthNumber = previousMonthDate.getMonth() + 1;
+    const previousCreatedA = toISODate(new Date(now.getFullYear(), now.getMonth() - 1, 3));
+    const previousAchievedA = toISODate(new Date(now.getFullYear(), now.getMonth() - 1, 26));
+    const previousCreatedB = toISODate(new Date(now.getFullYear(), now.getMonth() - 1, 5));
 
     const englishTask = {
       id: uid("task"),
@@ -351,6 +357,22 @@
           month,
           createdAt: daysAgoISO(2),
           updatedAt: daysAgoISO(2)
+        },
+        {
+          id: uid("goal"),
+          text: `完成 ${previousMonthNumber} 月英语口语挑战`,
+          month: previousMonth,
+          achievedAt: previousAchievedA,
+          createdAt: previousCreatedA,
+          updatedAt: previousAchievedA
+        },
+        {
+          id: uid("goal"),
+          text: "读完两本非虚构书籍",
+          month: previousMonth,
+          achievedAt: null,
+          createdAt: previousCreatedB,
+          updatedAt: previousCreatedB
         }
       ],
       checkins: {
